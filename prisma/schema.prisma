@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  firebaseUid String   @unique // Firebase's unique user ID
+  email       String   @unique
+  displayName String?
+  photoUrl    String?
+
+  // Link to shop (optional, user can create shop later)
+  shop   Shop?   @relation(fields: [shopId], references: [id])
+  shopId String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Shop {
+  id          String @id @default(uuid())
+  phoneNumber String @unique
+  ownerName   String?
+  shopName    String?
+
+  // Location Verification (The "Nukkad" Proof)
+  latitude     Float?
+  longitude    Float?
+  shopPhotoUrl String?
+
+  // Optional Docs (For later)
+  gstin String?
+
+  // Verification Status
+  isVerified         Boolean @default(false)
+  verificationStatus String  @default("PENDING") // PENDING, VERIFIED, REJECTED
+
+  // Link to authenticated user
+  user User?
+
+  // App Data
+  products Product[]
+  sales    Sale[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id])
+  name      String
+  price     Float?
+  quantity  Int      @default(0)
+  barcode   String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  saleItems SaleItem[]
+}
+
+model Sale {
+  id            String      @id @default(uuid())
+  shopId        String
+  shop          Shop        @relation(fields: [shopId], references: [id])
+  
+  totalAmount   Float?
+  
+  // The Items
+  items         SaleItem[]
+  
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model SaleItem {
+  id          String   @id @default(uuid())
+  saleId      String
+  sale        Sale     @relation(fields: [saleId], references: [id])
+  
+  // We link to product, but we also store the snapshot of name/price
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id])
+  
+  productName String
+  quantity    Int
+  unitPrice   Float?
+  totalPrice  Float?
+}
