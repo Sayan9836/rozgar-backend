@@ -55,16 +55,18 @@ model Shop {
 }
 
 model Product {
-  id        String   @id @default(uuid())
-  shopId    String
-  shop      Shop     @relation(fields: [shopId], references: [id])
-  name      String
-  price     Float?
-  quantity  Int      @default(0)
-  barcode   String?
+  id           String   @id @default(uuid())
+  shopId       String
+  shop         Shop     @relation(fields: [shopId], references: [id])
+  name         String
+  price        Float
+  productQty   Int      @default(1)     // e.g., 250 for "250g"
+  unit         String   @default("pcs") // g, kg, ml, L, pcs
+  category     String   @default("Other")
+  barcode      String?
   
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   saleItems SaleItem[]
 }

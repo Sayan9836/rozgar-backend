@@ -1,29 +1,27 @@
-import type { Request, Response, NextFunction } from 'express';
-import Joi from 'joi';
+import type { NextFunction, Request, Response } from "express";
+import httpStatus from "http-status";
+import Joi from "joi";
+import ApiError from "../utils/ApiError.js";
+import pick from "../utils/pick.js";
 
-export const validate = (schema: Joi.ObjectSchema) => {
-    return (req: Request, res: Response, next: NextFunction) => {
-        const { error } = schema.validate(
-            {
-                body: req.body,
-                query: req.query,
-                params: req.params,
-            },
-            { abortEarly: false, stripUnknown: true }
-        );
+const validate =
+  (schema: object) => (req: Request, _res: Response, next: NextFunction) => {
+    const validSchema = pick(schema, ["params", "query", "body"]);
+    const obj = pick(req, Object.keys(validSchema));
+    const { value, error } = Joi.compile(validSchema)
+      .prefs({ errors: { label: "key" }, abortEarly: false })
+      .validate(obj);
 
-        if (error) {
-            const errorMessage = error.details
-                .map((detail) => detail.message)
-                .join(', ');
+    if (error) {
+      const errorMessage = error.details
+        .map((details) => details.message)
+        .join(", ");
+      return next(new ApiError(httpStatus.BAD_REQUEST, errorMessage));
+    }
 
-            res.status(400).json({
-                error: 'Validation Error',
-                details: errorMessage,
-            });
-            return;
-        }
+    Object.assign(req, value);
+    return next();
+  };
 
-        next();
-    };
-};
+export default validate;
+export { validate };

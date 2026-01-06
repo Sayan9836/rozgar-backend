@@ -1,22 +1,32 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { NextFunction, Request, Response } from "express";
+import { ApiError } from "../utils/ApiError.js";
 
 export const errorHandler = (
-    err: any,
-    req: Request,
-    res: Response,
-    _next: NextFunction
+  err: Error | ApiError,
+  req: Request,
+  res: Response,
+  _next: NextFunction
 ) => {
-    const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  console.error("Error:", {
+    message: err.message,
+    stack: process.env.NODE_ENV === "production" ? "🥞" : err.stack,
+    path: req.path,
+    method: req.method,
+  });
 
-    console.error('Error:', {
-        message: err.message,
-        stack: process.env.NODE_ENV === 'production' ? '🥞' : err.stack,
-        path: req.path,
-        method: req.method,
+  if (err instanceof ApiError) {
+    return res.status(err.statusCode).json({
+      success: err.success,
+      message: err.message,
+      errors: err.errors,
+      data: err.data,
     });
+  }
 
-    res.status(statusCode).json({
-        error: err.message || 'Internal Server Error',
-        stack: process.env.NODE_ENV === 'production' ? null : err.stack,
-    });
+  return res.status(500).json({
+    success: false,
+    message: err.message || "Internal Server Error",
+    errors: [],
+    data: null,
+  });
 };

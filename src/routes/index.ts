@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import authRoutes from './authRoutes.js';
+import salesRoutes from './salesRoutes.js';
+import inventoryRoutes from './inventoryRoutes.js';
 
 const router = Router();
 
@@ -13,7 +15,14 @@ const defaultRoutes: Route[] = [
         path: '/auth',
         route: authRoutes,
     },
-    // Add future routes here (e.g., /users, /products)
+    {
+        path: '/sales',
+        route: salesRoutes,
+    },
+    {
+        path: '/inventory',
+        route: inventoryRoutes,
+    },
 ];
 
 const devRoutes: Route[] = [
